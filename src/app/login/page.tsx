@@ -4,6 +4,12 @@ import { authClient } from "@/lib/auth/client";
 import Link from "next/link";
 import { useState } from "react";
 
+type AccountCheckResponse = {
+  success: boolean;
+  exists: boolean;
+  error?: string;
+};
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [otpDigits, setOtpDigits] = useState("".repeat(6));
@@ -26,8 +32,11 @@ export default function LoginPage() {
         setError(error.message || "Google sign-in failed.");
         setSubmitting(false);
       }
-    } catch {
-      setError("Unable to connect to Google. Please try again.");
+    } catch (error) {
+      console.error("Google sign-in error:", error);
+
+      setError(error instanceof Error ? error.message : JSON.stringify(error));
+
       setSubmitting(false);
     }
   };
@@ -55,7 +64,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: normalizedEmail }),
       });
 
-      const accountCheck = await checkResponse.json();
+      const accountCheck = (await checkResponse.json()) as AccountCheckResponse;
 
       if (!checkResponse.ok || !accountCheck.success) {
         setError(accountCheck.error || "Unable to check your account.");

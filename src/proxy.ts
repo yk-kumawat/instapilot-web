@@ -1,12 +1,20 @@
-
 import { NextRequest, NextResponse } from "next/server";
 
+type SessionResponse = {
+  user?: { id: string } | null;
+}
+
 export async function proxy(request: NextRequest) {
+  // The Cloudflare Worker entrypoint performs this check through its service
+  // binding before handing the request to Vinext.
+  if (request.headers.get("x-instapilot-session-verified") === "true") {
+    return NextResponse.next();
+  }
+
   const pathname = request.nextUrl.pathname;
 
   const isProtectedRoute = pathname.startsWith("/dashboard");
-  const isAuthRoute =
-    pathname === "/login" || pathname === "/signup";
+  const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
   if (!isProtectedRoute && !isAuthRoute) {
     return NextResponse.next();
@@ -23,18 +31,17 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(
-      new URL("/api/auth/get-session", backendUrl),
-      {
-        method: "GET",
-        headers: {
-          Cookie: request.headers.get("cookie") || "",
-        },
-        cache: "no-store",
+    const response = await fetch(new URL("/api/auth/get-session", backendUrl), {
+      method: "GET",
+      headers: {
+        Cookie: request.headers.get("cookie") || "",
       },
-    );
+      cache: "no-store",
+    });
 
-    const sessionData = response.ok ? await response.json() : null;
+    const sessionData: SessionResponse | null = response.ok
+      ? await response.json()
+      : null;
     const isAuthenticated = Boolean(sessionData?.user);
 
     if (isProtectedRoute && !isAuthenticated) {

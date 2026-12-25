@@ -16,6 +16,18 @@ type InstagramAccount = {
   updated_at: string;
 };
 
+type InstagramAccountsResponse = {
+  success: boolean;
+  accounts: InstagramAccount[];
+  error?: string;
+};
+
+type InstagramConnectResponse = {
+  success: boolean;
+  authorization_url: string;
+  error?: string;
+};
+
 function DashboardContent() {
   const router = useRouter();
   const [copyStatus, setCopyStatus] = useState<"copy" | "check">("copy");
@@ -39,7 +51,7 @@ function DashboardContent() {
         cache: "no-store",
       });
 
-      const data = await response.json();
+      const data = (await response.json()) as InstagramAccountsResponse;
 
       if (!response.ok || !data.success) {
         throw new Error(data.error || "Unable to load Instagram accounts.");
@@ -109,7 +121,7 @@ function DashboardContent() {
         credentials: "include",
       });
 
-      const data = await response.json();
+      const data = (await response.json()) as InstagramConnectResponse;
 
       if (!response.ok || !data.success || !data.authorization_url) {
         throw new Error(data.error || "Unable to connect Instagram.");

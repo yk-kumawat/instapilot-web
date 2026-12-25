@@ -1,0 +1,6 @@
+{
+  "debugPortAddress": "127.0.0.1:49690",
+  "defaultEntrypointService": "assets:rpc-proxy:app",
+  "userWorkerService": "core:user:app",
+  "instanceId": "49e808d0-9129-41a9-bf2a-2825a5522f4c"
+}

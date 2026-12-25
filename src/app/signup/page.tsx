@@ -4,6 +4,12 @@ import { authClient } from "@/lib/auth/client";
 import Link from "next/link";
 import { useState } from "react";
 
+type AccountCheckResponse = {
+  success: boolean;
+  exists: boolean;
+  error?: string;
+};
+
 export default function LoginPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -66,7 +72,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: normalizedEmail }),
       });
 
-      const accountCheck = await checkResponse.json();
+      const accountCheck = (await checkResponse.json()) as AccountCheckResponse;
 
       if (!checkResponse.ok || !accountCheck.success) {
         setError(accountCheck.error || "Unable to check your account.");

@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  cacheComponents: true,
+  cacheComponents: false,
   partialPrefetching: true,
   turbopack: {
     rules: {
