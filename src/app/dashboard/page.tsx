@@ -10,6 +10,7 @@ type InstagramAccount = {
   id: string;
   instagram_user_id: string;
   username: string;
+  profile_picture_url: string | null;
   status: "connected" | "disconnected";
   token_expires_at: string | null;
   created_at: string;
@@ -30,6 +31,7 @@ type InstagramConnectResponse = {
 
 function DashboardContent() {
   const router = useRouter();
+  const { data: session, isPending: sessionLoading } = authClient.useSession();
   const [copyStatus, setCopyStatus] = useState<"copy" | "check">("copy");
   const [copyText, setCopyText] = useState("Copy");
   const [loggingOut, setLoggingOut] = useState(false);
@@ -308,15 +310,17 @@ function DashboardContent() {
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <h2 className="text-base font-bold text-[#CDCBCA]">
-                        Alex Rivera
+                        {sessionLoading
+                          ? "Loading..."
+                          : session?.user?.name || "InstaPilot User"}
                       </h2>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#191919] text-[#CDCBCA] border border-[#262626]">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#D41514]"></span>
-                        Active · Verified
+                        {sessionLoading ? "Loading..." : "Signed in"}
                       </span>
                     </div>
                     <p className="text-sm text-[#8A8887] mt-0.5">
-                      alex.rivera@instapilot.dev
+                      {session?.user?.email || ""}
                     </p>
                   </div>
                 </div>
@@ -490,10 +494,21 @@ function DashboardContent() {
                         >
                           <td className="py-4 px-6">
                             <div className="flex items-center gap-3.5">
-                              <div className="w-10 h-10 rounded-lg border border-[#262626] bg-[#191919] flex items-center justify-center shrink-0">
-                                <span className="material-symbols-outlined text-[#8A8887]">
-                                  photo_camera
-                                </span>
+                              <div className="w-10 h-10 rounded-full border border-[#262626] bg-[#191919] overflow-hidden flex items-center justify-center shrink-0">
+                                {account.profile_picture_url ? (
+                                  <Image
+                                    src={account.profile_picture_url}
+                                    alt={`@${account.username} profile picture`}
+                                    width={40}
+                                    height={40}
+                                    className="w-full h-full object-cover"
+                                    unoptimized
+                                  />
+                                ) : (
+                                  <span className="material-symbols-outlined text-[#8A8887]">
+                                    photo_camera
+                                  </span>
+                                )}
                               </div>
                               <span className="text-sm font-bold text-[#CDCBCA]">
                                 @{account.username.replace(/^@/, "")}
